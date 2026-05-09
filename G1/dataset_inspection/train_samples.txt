@@ -1,0 +1,123 @@
+# Train Samples
+source: data/train.parquet
+rows in split after filters: 98650
+rows written: 4
+
+====================================================================================================
+sample 1
+row_index: 14400
+task: has_cycle
+answer_type: bool
+direction: undirected
+source_file: /data2/graph/networkrepository/sampled/diag/Tiny_83.npz
+
+PROMPT
+The task is to determine if the graph has a cycle.
+
+Here is an undirected graph containing nodes from 1 to 19. The edges are: (1, 3), (3, 13), (2, 17), (2, 5), (17, 4), (5, 6), (13, 7), (4, 14), (14, 11), (7, 10), (10, 12), (8, 9), (12, 15), (15, 16), (16, 18), (18, 19).
+
+Question: Does the graph have a cycle?
+
+Your answer should be Yes or No.
+
+ANSWER
+No
+
+GROUND_TRUTH
+No
+
+GRAPH / METADATA
+nodes: (1, 19)
+edges: [(1, 3), (3, 13), (2, 17), (2, 5), (17, 4), (5, 6), (13, 7), (4, 14), (14, 11), (7, 10), (10, 12), (8, 9), (12, 15), (15, 16), (16, 18), (18, 19)]
+samples: none
+
+====================================================================================================
+sample 2
+row_index: 17674
+task: dfs
+answer_type: edge_list
+direction: directed
+source_file: /data2/graph/networkrepository/sampled/162bit/Tiny_85.npz
+
+PROMPT
+The task is to determine the depth-first search (DFS) traversal order given a starting node.
+
+Stop when the DFS cannot be continued.
+
+Here is a directed graph containing nodes from 1 to 26. The edges are: (1, 13), (1, 18), (13, 18), (13, 26), (18, 24), (2, 1), (2, 4), (4, 1), (4, 20), (4, 8), (3, 1), (3, 13), (20, 19), (8, 1), (8, 3), (5, 20), (5, 11), (11, 9), (6, 1), (6, 16), (16, 13), (16, 15), (7, 1), (7, 26), (26, 1), (26, 23), (9, 1), (9, 13), (9, 6), (9, 12), (12, 1), (12, 20), (10, 1), (10, 6), (14, 7), (17, 1), (17, 23), (23, 1), (23, 14), (24, 1), (24, 20), (24, 21), (19, 11), (19, 10), (21, 25), (25, 1), (25, 10), (22, 17).
+
+Question: What is the depth-first search (DFS) traversal order for the starting node 14?
+
+You need to format your answer as a list of edges, e.g., [(u1, v1), (u2, v2), ..., (un, vn)].
+
+ANSWER
+[(14, 7), (7, 1), (1, 13), (13, 18), (18, 24), (24, 20), (20, 19), (19, 11), (11, 9), (9, 6), (6, 16), (16, 15), (9, 12), (19, 10), (24, 21), (21, 25), (13, 26), (26, 23)]
+
+GROUND_TRUTH
+[(14, 7), (7, 1), (1, 13), (13, 18), (18, 24), (24, 20), (20, 19), (19, 11), (11, 9), (9, 6), (6, 16), (16, 15), (9, 12), (19, 10), (24, 21), (21, 25), (13, 26), (26, 23)]
+
+GRAPH / METADATA
+nodes: (1, 26)
+edges: [(1, 13), (1, 18), (13, 18), (13, 26), (18, 24), (2, 1), (2, 4), (4, 1), (4, 20), (4, 8), (3, 1), (3, 13), (20, 19), (8, 1), (8, 3), (5, 20), (5, 11), (11, 9), (6, 1), (6, 16), (16, 13), (16, 15), (7, 1), (7, 26), (26, 1), (26, 23), (9, 1), (9, 13), (9, 6), (9, 12), (12, 1), (12, 20), (10, 1), (10, 6), (14, 7), (17, 1), (17, 23), (23, 1), (23, 14), (24, 1), (24, 20), (24, 21), (19, 11), (19, 10), (21, 25), (25, 1), (25, 10), (22, 17)]
+samples: 14
+
+====================================================================================================
+sample 3
+row_index: 33610
+task: avg_neighbor_degree
+answer_type: float
+direction: undirected
+source_file: /data2/graph/networkrepository/sampled/Trefethen_500/Tiny_35.npz
+
+PROMPT
+The task is to determine the average degree of the neighbors of a node in the graph.
+
+Here is an undirected graph containing nodes from 1 to 13. The edges are: (1, 2), (1, 3), (1, 13), (1, 8), (2, 4), (2, 3), (13, 6), (8, 6), (4, 12), (12, 11), (5, 9), (5, 11), (9, 7), (9, 11), (7, 10).
+
+Question: What is the average neighbor degree of node 2 in the graph?
+
+You need to format your answer as a float number.
+
+ANSWER
+2.6666666666666665
+
+GROUND_TRUTH
+2.6666666666666665
+
+GRAPH / METADATA
+nodes: (1, 13)
+edges: [(1, 2), (1, 3), (1, 13), (1, 8), (2, 4), (2, 3), (13, 6), (8, 6), (4, 12), (12, 11), (5, 9), (5, 11), (9, 7), (9, 11), (7, 10)]
+samples: 2
+
+====================================================================================================
+sample 4
+row_index: 71750
+task: wiener_index
+answer_type: float
+direction: undirected
+source_file: /data2/graph/networkrepository/sampled/DD_g662/Tiny_42.npz
+
+PROMPT
+The task is to determine the Wiener index of a connected graph.
+
+The Wiener index of a graph is the sum of the shortest-path distances between each pair of reachable nodes. For pairs of nodes in undirected graphs, only one orientation of the pair is counted.
+
+In the input graph, all node pairs are guaranteed to be reachable.
+
+Here is an undirected graph containing nodes from 1 to 18. The edges are: (1, 2), (1, 5), (1, 6), (1, 9), (1, 8), (2, 3), (2, 4), (5, 7), (5, 14), (5, 6), (5, 9), (6, 7), (6, 8), (9, 14), (3, 4), (3, 10), (4, 10), (4, 13), (10, 13), (10, 16), (13, 11), (13, 12), (14, 17), (16, 12), (11, 12), (17, 15), (15, 18).
+
+Question: What is the Wiener index of the graph?
+
+You need to format your answer as a float number.
+
+ANSWER
+550.0
+
+GROUND_TRUTH
+550.0
+
+GRAPH / METADATA
+nodes: (1, 18)
+edges: [(1, 2), (1, 5), (1, 6), (1, 9), (1, 8), (2, 3), (2, 4), (5, 7), (5, 14), (5, 6), (5, 9), (6, 7), (6, 8), (9, 14), (3, 4), (3, 10), (4, 10), (4, 13), (10, 13), (10, 16), (13, 11), (13, 12), (14, 17), (16, 12), (11, 12), (17, 15), (15, 18)]
+samples: none
+

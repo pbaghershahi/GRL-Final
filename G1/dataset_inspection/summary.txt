@@ -1,0 +1,147 @@
+# Graph Dataset Inspection
+
+Dataset creation context:
+  The README describes downloading PKU-ML/Erdos and running preprocess_graph.py to create RL parquet files. In this local checkout, data/train.parquet and data/test.parquet use a raw graph-row schema with prompt, answer, task, graph metadata, and answer_type. The training reward path treats answer as the rule-based ground truth when reward_model.ground_truth is absent.
+
+## train
+path: data/train.parquet
+rows: 98650
+columns: task, prompt, answer, source_file, direction, nodes, edges, samples, answer_type
+
+task counts:
+  periphery: 2000
+  is_bipartite: 2000
+  resource_allocation_index: 2000
+  diameter: 2000
+  traveling_salesman_problem: 2000
+  is_eularian: 2000
+  min_vertex_cover: 2000
+  strongly_connected_number: 2000
+  jaccard_coefficient: 2000
+  betweenness_centrality: 2000
+  has_cycle: 2000
+  degree: 2000
+  barycenter: 2000
+  avg_neighbor_degree: 2000
+  local_connectivity: 2000
+  minimum_spanning_tree: 2000
+  shortest_path: 2000
+  connected_component_number: 2000
+  edge_number: 2000
+  node_number: 2000
+  dfs: 2000
+  bipartite_maximum_matching: 2000
+  weighted_shortest_path: 2000
+  common_neighbor: 2000
+  max_weight_matching: 2000
+  is_regular: 2000
+  weighted_minimum_spanning_tree: 2000
+  radius: 2000
+  topological_sort: 2000
+  global_efficiency: 2000
+  maximal_independent_set: 2000
+  is_tournament: 2000
+  adamic_adar_index: 2000
+  harmonic_centrality: 2000
+  bridges: 2000
+  closeness_centrality: 2000
+  neighbor: 2000
+  density: 2000
+  triangles: 2000
+  clustering_coefficient: 2000
+  edge_existence: 2000
+  hamiltonian_path: 2000
+  bfs: 2000
+  min_edge_covering: 2000
+  dominating_set: 2000
+  wiener_index: 2000
+  maximum_flow: 2000
+  degree_centrality: 2000
+  center: 2000
+  isomophic_mapping: 650
+
+answer_type counts:
+  float: 32000
+  ordered_node_list: 16000
+  bool: 14000
+  ordered_edge_list: 12000
+  integer: 12000
+  node_list: 8000
+  edge_list: 4000
+  dict: 650
+
+direction counts:
+  undirected: 82491
+  directed: 16159
+
+## validation
+path: data/test.parquet
+rows: 5000
+columns: task, prompt, answer, source_file, direction, nodes, edges, samples, answer_type
+
+task counts:
+  strongly_connected_number: 100
+  closeness_centrality: 100
+  min_edge_covering: 100
+  neighbor: 100
+  jaccard_coefficient: 100
+  avg_neighbor_degree: 100
+  weighted_shortest_path: 100
+  radius: 100
+  triangles: 100
+  has_cycle: 100
+  is_regular: 100
+  is_bipartite: 100
+  connected_component_number: 100
+  bipartite_maximum_matching: 100
+  global_efficiency: 100
+  maximum_flow: 100
+  hamiltonian_path: 100
+  density: 100
+  harmonic_centrality: 100
+  minimum_spanning_tree: 100
+  periphery: 100
+  adamic_adar_index: 100
+  barycenter: 100
+  traveling_salesman_problem: 100
+  degree_centrality: 100
+  dfs: 100
+  max_weight_matching: 100
+  dominating_set: 100
+  topological_sort: 100
+  node_number: 100
+  bfs: 100
+  maximal_independent_set: 100
+  weighted_minimum_spanning_tree: 100
+  is_eularian: 100
+  bridges: 100
+  diameter: 100
+  edge_existence: 100
+  betweenness_centrality: 100
+  isomophic_mapping: 100
+  degree: 100
+  is_tournament: 100
+  wiener_index: 100
+  local_connectivity: 100
+  clustering_coefficient: 100
+  shortest_path: 100
+  center: 100
+  edge_number: 100
+  resource_allocation_index: 100
+  min_vertex_cover: 100
+  common_neighbor: 100
+
+answer_type counts:
+  float: 1600
+  ordered_node_list: 800
+  bool: 700
+  integer: 600
+  ordered_edge_list: 600
+  node_list: 400
+  edge_list: 200
+  dict: 100
+
+direction counts:
+  undirected: 4199
+  directed: 801
+

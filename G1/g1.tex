@@ -1,0 +1,352 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{xcolor}
+
+\title{G1: Teaching LLMs to Reason on Graphs with Reinforcement Learning}
+
+\author{
+Xiaojun Guo\thanks{Equal Contribution}\\
+Peking University
+\and
+Ang Li\footnotemark[1]\\
+Peking University
+\and
+Yifei Wang\footnotemark[1]\\
+MIT
+\and
+Stefanie Jegelka\\
+TUM\thanks{School of CIT, MCML, MDSI}
+\and MIT\thanks{EECS and CSAIL}
+\and
+Yisen Wang\thanks{Corresponding Author: Yisen Wang (yisen.wang@pku.edu.cn)}\\
+Peking University
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+arXiv:2505.18499v3 [cs.LG] 19 Aug 2025
+\end{center}
+
+\begin{abstract}
+Although Large Language Models (LLMs) have demonstrated remarkable progress,
+their proficiency in graph-related tasks remains notably limited, hindering the
+development of truly general-purpose models. Previous attempts, including pre-training
+graph foundation models or employing supervised fine-tuning, often face
+challenges such as the scarcity of large-scale, universally represented graph data.
+We introduce G1, a simple yet effective approach demonstrating that Reinforcement
+Learning (RL) on synthetic graph-theoretic tasks can significantly scale LLMs'
+graph reasoning abilities. To enable RL training, we curate Erd\H{o}s, the largest graph
+reasoning dataset to date comprising 50 diverse graph-theoretic tasks of varying
+difficulty levels, 100k training data and 5k test data, all drived from real-world
+graphs. With RL on Erd\H{o}s, G1 obtains substantial improvements in graph reasoning,
+where our finetuned 3B model even outperforms Qwen2.5-72B-Instruct (24x
+size). RL-trained models also show strong zero-shot generalization to unseen tasks,
+domains, and graph encoding schemes, including other graph-theoretic benchmarks
+as well as real-world node classification and link prediction tasks, without
+compromising general reasoning abilities. Our findings offer an efficient, scalable
+path for building strong graph reasoners by finetuning LLMs with RL on graph-theoretic
+tasks, which combines the strengths of pretrained LLM capabilities with
+abundant, automatically generated synthetic data, suggesting that LLMs possess
+graph understanding abilities that RL can elicit successfully. Our implementation
+is open-sourced at \url{https://github.com/PKU-ML/G1}, with models and datasets
+hosted on Hugging Face collections PKU-ML/G1 for broader accessibility.
+\end{abstract}
+
+\section{Introduction}
+
+Large Language Models (LLMs) have achieved widespread success [3, 13] but exhibit notable
+limitations in reasoning about graph-structured data, a critical capability for achieving general-purpose intelligence. Proficient graph reasoning is essential for numerous applications, yet even
+state-of-the-art LLMs like OpenAI's o1 [30] demonstrate significant deficiencies, with reported
+accuracies as low as 58.49\% on graph connectivity tests [56].
+
+Initial efforts to enhance LLMs' graph understanding explored various natural language encoding
+schemes [12, 6, 10], but these yielded only modest improvements. Alternative strategies have involved
+instruction tuning [27, 54] or preference tuning [4, 43] on curated graph datasets. Others attempted
+to build specialized graph foundation models through pretraining [28, 21, 26]; however, these are
+often limited by the lack of large-scale, universal graph representations suitable for diverse graph
+types. Different from prior work, we believe LLMs pretrained on Internet-scale data already possess
+graph reasoning ability, and we can elicit it through their own trial and error without human data.
+
+In this work, we are the first to explore the use of Reinforcement Learning (RL) to solve graph
+reasoning tasks. We chose graph-theoretic problems as a testbed as they allow direct verification of
+generated answers to produce rule-based rewards for RL training, which is shown to be key for the
+success of DeepSeek R1 in math and coding problems [13]. We collect the largest-to-date graph-theoretic problem set, Erd\H{o}s, with either groundtruth answers or automatic verification programs.
+As illustrated in Table~\ref{tab:erdos_tasks}, these tasks span a wide spectrum of difficulty levels,
+from basic graph properties like node counting to NP-hard problems such as finding the maximal
+independent set. Another advantage of adopting graph-theoretic tasks is its circumvention of scarce
+human-annotated data; the model learns through exploration and reinforcement on synthetic tasks
+where ground-truth outcomes provide direct reward signals, similar to the AlphaGo-Zero paradigm
+[37]. Besides data construction, we also study various aspects of the training process, such as the
+influence of data mixture, supervised initialization, and the use of chain-of-thought [46]. Our results
+confirm that RL with synthetic graph-theoretic task is a powerful and scalable approach to improving
+graph reasoning abilities of LLMs.
+
+Our work makes the following key contributions:
+\begin{itemize}[leftmargin=1.5em]
+\item We are the first to apply reinforcement learning (RL) framework to improving LLMs on
+graph reasoning tasks. The resulting model G1 significantly enhances the graph reasoning
+abilities of LLMs across a diverse set of synthetic tasks, demonstrating that appropriately
+finetuned LLMs can become stronger graph reasoners.
+\item We introduce Erd\H{o}s, the largest-scale and most comprehensive graph-theoretic dataset that
+comprises 50 distinct tasks of varying complexities, uniquely constructed from diverse
+real-world graphs, providing a reliable platform for training and evaluating graph reasoning.
+\item We empirically demonstrate that G1 achieves substantial performance improvements on our
+Erd\H{o}s benchmark, with gains of up to 46\% over baseline models. Notably, our fintuned
+G1-7B model attains competitive performance with state-of-the-art reasoning models like
+OpenAI's o3-mini and G1-3B easily rivals Qwen2.5-72B-Instruct by noticeable margins.
+\item G1 models exhibit strong zero-shot generalization on unseen graph tasks and domains,
+improving base models' performance on other graph-theoretic benchmarks (GraphWiz
+and GraphArena) and real-world graphs (Cora and PubMed) without deteriorating general
+reasoning ability (GSM8K, MATH, and MMLU-pro), indicating a synergetic improvement
+of LLMs' graph reasoning abilities through RL.
+\end{itemize}
+
+G1 charts a data-efficient and scalable course for developing LLMs with strong graph reasoning. By
+demonstrating that RL can unlock latent graph understanding within general-purpose LLMs using
+synthetic data, our work suggests a possible paradigm shift away from reliance on heterogeneous
+real-world graphs to build graph foundation models. This paves the way for more versatile AI systems
+capable of sophisticated reasoning across diverse data modalities.
+
+\section{Related Work}
+
+\paragraph{Graph Reasoning.}
+Graph reasoning problems fall into two categories: domain-specific, which
+require understanding both graph structures and node/link attributes, e.g., node classification, link
+prediction, and knowledge-based QA [15, 57, 18]; and domain-agnostic, also called graph-theoretic
+problems, which focus solely on structural reasoning but find a lot of practical uses in various domains,
+e.g., shortest paths, Hamiltonian paths, graph isomorphism [51, 35]. For the latter problems that we
+study in this paper, people have studied the use of RL [29, 41] or unsupervised learning [19], often in
+conjunction with Graph Neural Networks (GNNs) [20, 50] that align with the solution structure [52].
+Yet these models are often built to solve each problem alone. Recently, Sanford et al. [34] prove
+and validate the priority of the transformer models compared to GNNs on complex graph reasoning
+tasks requiring long-range dependencies. In this work, we focus on building general-purpose graph
+reasoners that could solve a range of graph-theoretic problems by exploiting the strength of LLM
+pretraining, and find that the ability also generalizes to the former domain-specific graph tasks.
+
+\paragraph{Benchmarking LLMs on Graph Reasoning.}
+There is a growing interest in evaluating LLMs'
+graph reasoning abilities. NLGraph [42] evaluate LLMs on graph-theoretic tasks and discover preliminary
+yet brittle reasoning abilities in the face of spurious correlations and large graphs. Later, GraphArena
+[38] and GraCoRe [56] include a broader task coverage and recently released LLMs, finding that even
+OpenAI o1-mini struggles a lot with complex tasks. Moreover, GraphEval2000 [47] and ProGraph
+[23] emphasize code-oriented problem solving using library-based prompts, and GraphOmni [49]
+unify varying graph types, encodings, and prompt styles for a comprehensive evaluation. Overall,
+these benchmarks suggest that LLMs overall demonstrate moderate success on simple tasks but
+struggle with abstraction, generalization, and larger or more complex graph instances. Nevertheless,
+these datasets are either too small (e.g., thousands of examples) or not diverse enough (e.g., 8 tasks in
+NLGraph) for training general-purpose graph reasoners, which motivates the design of Erd\H{o}s.
+
+\paragraph{Improving LLMs on Graph Reasoning.}
+A major concern when using LLMs for graph tasks is
+the mismatch of data structure: LLMs take text sequences as input, while graphs have no natural
+order. Fatemi et al. [12] analyzed different graph encoding schemes for LLMs, such as adjacency
+lists and real-name networks, revealing that no single strategy proved universally optimal across all
+tasks and models. Subsequent explorations with different linearization orders [6], graph embeddings
+[31], or input modalities [10] have generally resulted in only modest improvements. Another thread
+of research proposes post-training LLMs using instruction tuning [27, 54] or preference tuning
+[4, 43, 40] on curated datasets of graph problems. However, the creation of diverse, high-quality
+instruction datasets at scale is challenging and expensive and requires extra supervision. Furthermore,
+models trained via distillation may only learn to memorize patterns and overfit to graph tasks [5];
+in Section 5.2, we show that previous instruction-tuned models exhibit dramatic failures when
+generalizing to other data formats and reasoning tasks, while our RL training yields consistently
+better performance.
+
+\paragraph{Reinforcement Learning for LLMs Reasoning.}
+Recent advances have demonstrated that LLMs
+can attain strong reasoning abilities in math and coding domains through RL, with representative
+work like OpenAI o1 [30] and DeepSeek R1 [13]. However, as discussed above, even o1 struggles a
+lot with graph reasoning tasks [56] and it is thus yet unclear whether RL can reliably and scalably
+improve LLMs' graph reasoning abilities. Our findings on G1 first confirm the effectiveness of RL on
+graph reasoning as well and suggest that applying RL to diverse graph-theoretic tasks with verifiable
+rewards is a scalable path for eliciting generalizable graph reasoning abilities of LLMs.
+
+\section{Erd\H{o}s: A Comprehensive Collection of Graph-theoretic Reasoning Tasks on Real-world Graphs}
+
+To facilitate rule-based Reinforcement Learning of LLMs (aka.\ Reinforcement Learning from Verifiable Rewards (RLVR)) on graphs, we construct a diverse, large-scale collection of graph-theoretic
+reasoning tasks. We name it Erd\H{o}s to remember Paul Erd\H{o}s, a seminal figure with diverse contributions to graph theory. Compared to real-world graph tasks, these graph-theoretic tasks allow clear
+rule-based determination of rewards for the answers sampled from LLMs. We categorize these tasks
+into Easy, Medium, Hard, and Challenging, based on their inherent problem complexity as well as
+current LLMs' ability to solve them (see a full list in Table~\ref{tab:erdos_tasks}). For the training split,
+there are a total of 100{,}000 question-answer pairs, evenly distributed across tasks with 2{,}000
+examples each. We also reserve 5{,}000 test pairs with different questions for evaluation. We include a
+detailed comparison of Erd\H{o}s with other graph reasoning benchmarks in Appendix K.1. Erd\H{o}s can
+serve as a dataset for training LLMs as well as a benchmark for evaluating LLMs on graph-theoretic
+tasks. We will release all task prompts, problems, chain-of-thought exemplars, and solution verification
+programs for public use. Below is a more detailed description of the data collection process.
+
+\paragraph{Graph-theoretic Tasks.}
+We curate 50 graph-theoretic reasoning tasks available on NetworkX [14],
+one of the most widely used library for graph processing, and construct, as we know, the most
+comprehensive collection so far. In the difficulty level, the tasks vary from easy determination
+of graph attributes like node number counting, to well-known NP-hard problems like the traveling
+salesman problem. This collection includes both tasks for general graphs and tasks specific to directed
+graphs or weighted graphs, and covers a wide range of answer types including boolean, integer, float,
+node list, edge list, and node mapping.
+
+\paragraph{Answer Generation.}
+To generate the golden answer for each problem, we utilize the default solvers
+of NetworkX to automatically solve the problem. If there are multiple solutions to each question, we
+use NetworkX-based programs to verify the correctness of each generated solution. The procedure
+ensures rigorous rewarding attribution, avoiding both costly human labeling and potential bias and
+hacking brought by LLM judges.
+
+\paragraph{Graph Sources.}
+Most previous graph-theoretic datasets or benchmarks [42, 27, 4] consider random
+graphs, following Erd\H{o}s--R\'enyi model [11] or Barab\'asi--Albert model [2]. However, these random
+graph models are often far from graphs encountered in real-world practice. To mitigate this gap, we
+utilize the real-world graphs from the Network Repository [33], the largest network repository with
+thousands of donations in 30+ domains. As these graphs can be very large and infeasible for LLMs,
+we downsample the graphs by random walk with a restart strategy, generating subgraphs with sizes
+from 5 to 35 nodes, following common settings in previous work [42, 56, 38].
+
+\paragraph{Language Encoding.}
+There are multiple ways to translate the graph structure into languages that
+LLMs can understand. Previous works explore serialized formats such as adjacency matrix, edge
+list, or graph embeddings [12, 9, 54], but fail to find a consistently good method. Here, we choose to
+describe the graph structure in a unified edge list format, e.g., \texttt{(1, 2), (2, 3), \ldots}. In later experiments of
+Section 5.2, we show that our model trained on a single graph description method can even positively
+transfer to other formats.
+
+\begin{table}[t]
+\centering
+\caption{An overview of 50 graph-theoretic tasks in our dataset Erd\H{o}s (100k train, 5k test), alongside
+with the difficulty distribution, and the accuracy of the base model Qwen2.5-7B-Instruct and our
+RL-trained G1-7B model. A complete description of tasks are in Appendix K.2.}
+\label{tab:erdos_tasks}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{8.2cm} c c c}
+\toprule
+Difficulty & Tasks & Ratio & Base Model Acc & G1 Acc \\
+\midrule
+Easy &
+Node Number, Dominating Set, Common Neighbor, Edge Number, Neighbor, BFS, Has Cycle, DFS, Minimum Spanning Tree, Edge Existence, Is Regular, Degree, Is Tournament, Density
+& 29.16\% & 57.16\% & 95.07\% \\
+\addlinespace
+Medium &
+Adamic Adar Index, Clustering Coefficient, Connected Component Number, Bipartite Maximum Matching, Local Connectivity, Jaccard Coefficient, Min Edge Covering, Is Eularian, Degree Centrality, Is Bipartite, Resource Allocation Index
+& 22.91\% & 42.55\% & 88.91\% \\
+\addlinespace
+Hard &
+Max Weight Matching, Closeness Centrality, Traveling Salesman Problem, Strongly Connected Number, Shortest Path, Center, Diameter, Barycenter, Radius, Topological Sort, Periphery, Betweenness Centrality, Triangles, Average Neighbor Degree, Harmonic Centrality, Bridges
+& 33.33\% & 18.87\% & 50.44\% \\
+\addlinespace
+Challenging &
+Isomophic Mapping, Global Efficiency, Maximal Independent Set, Maximum Flow, Wiener Index, Hamiltonian Path, Min Vertex Cover
+& 14.58\% & 3.29\% & 23.57\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Training LLMs to Reason on Graphs}
+
+In this section, we introduce the training pipeline that we explored for training G1. We design proper
+rule-based rewards for different graph tasks, while intentionally keeping the RL algorithm general
+and consistent with previous work. Similar to DeepSeek R1 [13], the training of G1 is very simple: it
+consists of a Reinforcement Learning phase for rewarding correct rollouts with the GRPO algorithm
+[36], and an optional SFT phase for warming up the model in the beginning (without which we call
+G1-Zero). We find that the SFT phase is generally beneficial for learning more challenging tasks,
+whose initial accuracy with the base model is close to zero.
+
+\subsection{Reinforcement Learning of LLMs on Graphs}
+
+\paragraph{Rule-based Rewards on Graphs.}
+We design the following rule-based outcome reward model
+(ORM) for our training on graph-theoretic tasks, with a combination of value match, set matching,
+and algorithmic verification for different problems:
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Strict value matching.} For tasks that have a unique ground truth value, e.g., node counting,
+the policy receives a reward of $+1$ only when the generated answer is identical to the ground
+truth in terms of numerical value, e.g., $0.5$ and $1/2$, otherwise it receives a reward of $0$.
+\item \textbf{Jaccard Index for set matching.} For problems whose answer is not a single value $\hat{s}$ but an
+unordered set, e.g., common neighbors of two nodes, the reward is defined as the Jaccard
+Index between the generated set $\hat{s}$ and the ground truth $s$, i.e.,
+$|s \cap \hat{s}| / |s \cup \hat{s}|$.
+In this way, the model can receive intermediate rewards for imperfect solutions.
+\item \textbf{Algorithmic verification.} Lastly, for problems that have multiple correct solutions (e.g.,
+shortest paths) and it is not feasible to enumerate all of them, we implement algorithmic
+verifiers to check correctness of the proposed solutions. For instance, we determine the
+validness of a Hamiltonian path proposed by the policy by checking whether all the edges in
+the path exist and each node is visited exactly once.
+\end{itemize}
+
+\paragraph{RL Algorithm.}
+Following common practice [13], we use the Group Relative Policy Optimization
+(GRPO) [36] algorithm for RL training. Specifically, for each question $q \sim P(Q)$ drawn from the
+training set, GRPO first samples a set of responses $\{o_i\}_{i=1}^{G}$ from the policy model. The responses
+receive rewards $\{r_i\}_{i=1}^{G}$, which enables calculating the group relative advantages $\{A_i\}_{i=1}^{G}$:
+\begin{equation}
+A_i =
+\frac{r_i - \operatorname{mean}(\{r_1, r_2, \cdots, r_G\})}
+{\operatorname{std}(\{r_1, r_2, \cdots, r_G\})}.
+\label{eq:adv}
+\end{equation}
+Next, the policy model $\pi_\theta$ is updated by maximizing the following objective:
+\begin{equation}
+J_{\mathrm{GRPO}}(\theta) =
+\mathbb{E}_{q,\{o_i\}_{i=1}^{G}}
+\frac{1}{G}
+\sum_{i=1}^{G}
+\left(
+\min\left(
+\frac{\pi_\theta(o_i \mid q)}{\pi_{\theta_{\mathrm{old}}}(o_i \mid q)} A_i,\,
+\operatorname{clip}\!\left(
+\frac{\pi_\theta(o_i \mid q)}{\pi_{\theta_{\mathrm{old}}}(o_i \mid q)},
+1-\epsilon, 1+\epsilon
+\right) A_i
+\right)
+-
+\beta D_{\mathrm{KL}}(\pi_\theta \Vert \pi_{\mathrm{ref}})
+\right),
+\label{eq:grpo}
+\end{equation}
+where the expectation is taken over $q \sim P(Q)$ and $\{o_i\}_{i=1}^{G} \sim \pi_{\theta_{\mathrm{old}}}(O \mid q)$.
+The KL divergence to the reference policy $\pi_{\mathrm{ref}}$ (base model) prevents large deviation from the
+pretrained model and circumvents severe overfitting. Besides, $\epsilon$ controls the clipping range of the
+probability ratios.
+
+\subsection{Optional Warm-up with Supervised Fine-tuning}
+
+During RL training, we have noticed that for some challenging tasks like isomorphic mapping (see
+Table~\ref{tab:erdos_tasks}), the initial accuracy of the base model is often so low that we frequently end up with
+only incorrect rollouts, producing no useful signal for RL training. This issue can be mitigated by
+using a stronger base model with higher initial performance; for example, R1 uses DeepSeek V3
+(671B parameters) as its base model, although this inevitably increases compute cost. We find that
+introducing a short warm-up phase with supervised fine-tuning, aimed at teaching the model basic
+reasoning skills before the RL phase, effectively improves overall learning efficiency. Specifically, in
+this paper we consider two types of supervised fine-tuning.
+
+\paragraph{Direct-SFT.}
+The first is direct supervised fine-tuning on question-answer pairs $(q,a)$, where $q$ is the
+textual description of the problem and $a$ is the final answer without any intermediate reasoning steps.
+As discussed above, for graph-theoretic tasks, these question-answer pairs can often be synthesized
+by programming. However, this approach does not include the reasoning steps leading to the answers,
+meaning we cannot use it to explicitly teach the model reasoning processes.
+
+\paragraph{CoT-SFT.}
+Secondly, we can collect reasoning trajectories via sampling $(q,c,a)$ triplets from another
+model [55], where $c$ represents the Chain-of-Thought (CoT) reasoning steps in natural language that
+lead to the final answer $a$, and use them to fine-tune the base model. Specifically, we instruct a base
+model to generate potential solutions for each question $q$, and only keep the correct responses that
+pass verification. This process is also called Rejection Sampling Fine-tuning (RFT) [55]. In practice,
+we use Qwen2.5-32B-Instruct [39], a more capable model for generating candidate solutions more
+reliably, ending up with around 4{,}500 training examples for the SFT phase.
+
+\end{document}

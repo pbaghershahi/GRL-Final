@@ -1,0 +1,127 @@
+# Validation Samples
+source: data/test.parquet
+rows in split after filters: 5000
+rows written: 4
+
+====================================================================================================
+sample 1
+row_index: 398
+task: connected_component_number
+answer_type: integer
+direction: undirected
+source_file: /data2/graph/networkrepository/sampled/hugetrace-00010/Tiny_66.npz
+
+PROMPT
+The task is to determine the number of connected components in an undirected graph.
+
+A connected component is a subgraph where any two nodes are connected to each other by paths.
+
+Here is an undirected graph containing nodes from 1 to 28. The edges are: (1, 2), (2, 24), (2, 4), (24, 21), (3, 11), (3, 15), (15, 18), (5, 6), (6, 7), (7, 14), (8, 19), (8, 10), (19, 17), (10, 9), (9, 27), (12, 13), (13, 28), (13, 20), (20, 16), (18, 16), (21, 22), (22, 23), (25, 26).
+
+Question: How many connected components are there in the graph?
+
+Your answer should be an integer.
+
+ANSWER
+5
+
+GROUND_TRUTH
+5
+
+GRAPH / METADATA
+nodes: (1, 28)
+edges: [(1, 2), (2, 24), (2, 4), (24, 21), (3, 11), (3, 15), (15, 18), (5, 6), (6, 7), (7, 14), (8, 19), (8, 10), (19, 17), (10, 9), (9, 27), (12, 13), (13, 28), (13, 20), (20, 16), (18, 16), (21, 22), (22, 23), (25, 26)]
+samples: none
+
+====================================================================================================
+sample 2
+row_index: 3833
+task: resource_allocation_index
+answer_type: float
+direction: undirected
+source_file: /data2/graph/networkrepository/sampled/DD_g41/Tiny_56.npz
+
+PROMPT
+The task is to determine the resource allocation index of two nodes in a graph.
+
+The resource allocation index of two nodes is the sum of the inverse of the degrees of the common neighbors of the two nodes.
+
+The input graph is guaranteed to be undirected.
+
+Here is an undirected graph containing nodes from 1 to 16. The edges are: (1, 2), (1, 3), (1, 7), (1, 10), (1, 9), (2, 3), (2, 7), (2, 9), (3, 10), (3, 9), (3, 12), (7, 8), (7, 10), (10, 9), (10, 12), (9, 12), (4, 5), (4, 14), (5, 11), (14, 6), (14, 11), (14, 13), (14, 15), (11, 13), (6, 13), (13, 16), (13, 15), (16, 15).
+
+Question: What is the resource allocation index between node 7 and node 9?
+
+You need to format your answer as a float number.
+
+ANSWER
+0.65
+
+GROUND_TRUTH
+0.65
+
+GRAPH / METADATA
+nodes: (1, 16)
+edges: [(1, 2), (1, 3), (1, 7), (1, 10), (1, 9), (2, 3), (2, 7), (2, 9), (3, 10), (3, 9), (3, 12), (7, 8), (7, 10), (10, 9), (10, 12), (9, 12), (4, 5), (4, 14), (5, 11), (14, 6), (14, 11), (14, 13), (14, 15), (11, 13), (6, 13), (13, 16), (13, 15), (16, 15)]
+samples: (7, 9)
+
+====================================================================================================
+sample 3
+row_index: 4572
+task: density
+answer_type: float
+direction: undirected
+source_file: /data2/graph/networkrepository/sampled/G50/Tiny_15.npz
+
+PROMPT
+The task is to determine the density of the graph.
+
+Density is defined as the ratio of the number of edges in the graph to the number of possible edges.
+
+Here is an undirected graph containing nodes from 1 to 16. The edges are: (1, 7), (1, 2), (7, 6), (7, 8), (2, 8), (2, 3), (8, 9), (3, 9), (3, 14), (14, 11), (4, 5), (4, 16), (5, 10), (16, 15), (11, 12), (13, 15).
+
+Question: What is the density of the graph?
+
+You need to format your answer as a float number.
+
+ANSWER
+0.1333333333333333
+
+GROUND_TRUTH
+0.1333333333333333
+
+GRAPH / METADATA
+nodes: (1, 16)
+edges: [(1, 7), (1, 2), (7, 6), (7, 8), (2, 8), (2, 3), (8, 9), (3, 9), (3, 14), (14, 11), (4, 5), (4, 16), (5, 10), (16, 15), (11, 12), (13, 15)]
+samples: none
+
+====================================================================================================
+sample 4
+row_index: 4836
+task: bipartite_maximum_matching
+answer_type: ordered_edge_list
+direction: undirected
+source_file: none
+
+PROMPT
+The task is to determine the maximal matching in a bipartite graph.
+
+The input graph is guaranteed to be a bipartite graph.
+
+Here is an undirected graph containing nodes from 1 to 25. The edges are: (1, 16), (1, 21), (1, 22), (1, 23), (1, 24), (1, 25), (2, 16), (2, 19), (2, 21), (2, 24), (3, 16), (3, 22), (3, 17), (3, 19), (3, 20), (3, 21), (3, 23), (3, 24), (3, 25), (4, 16), (4, 18), (4, 19), (4, 22), (4, 24), (4, 25), (5, 16), (5, 18), (5, 20), (5, 21), (5, 24), (5, 25), (6, 16), (6, 19), (6, 20), (6, 21), (6, 23), (7, 16), (7, 17), (7, 18), (7, 19), (7, 24), (8, 16), (8, 19), (8, 24), (8, 25), (8, 17), (8, 18), (8, 20), (8, 23), (9, 16), (9, 17), (9, 18), (9, 20), (9, 22), (9, 23), (9, 24), (9, 25), (10, 16), (10, 17), (10, 19), (10, 20), (10, 21), (10, 23), (10, 24), (11, 16), (11, 17), (11, 18), (11, 23), (11, 25), (12, 16), (12, 18), (12, 21), (12, 22), (12, 24), (12, 25), (13, 16), (13, 20), (13, 23), (13, 19), (13, 22), (14, 16), (14, 18), (14, 17), (14, 19), (14, 22), (14, 23), (14, 24), (15, 16), (15, 19), (15, 23), (15, 24), (15, 25).
+
+Question: What is the bipartite maximal matching of the bipartite graph?
+
+You need to format your answer as a list of edges in ascending dictionary order, e.g., [(u1, v1), (u2, v2), ..., (un, vn)].
+
+ANSWER
+[(1, 16), (2, 19), (3, 22), (4, 18), (5, 20), (6, 21), (7, 17), (8, 24), (9, 23), (11, 25)]
+
+GROUND_TRUTH
+[(1, 16), (2, 19), (3, 22), (4, 18), (5, 20), (6, 21), (7, 17), (8, 24), (9, 23), (11, 25)]
+
+GRAPH / METADATA
+nodes: (1, 25)
+edges: [(1, 16), (1, 21), (1, 22), (1, 23), (1, 24), (1, 25), (2, 16), (2, 19), (2, 21), (2, 24), (3, 16), (3, 22), (3, 17), (3, 19), (3, 20), (3, 21), (3, 23), (3, 24), (3, 25), (4, 16), (4, 18), (4, 19), (4, 22), (4, 24), (4, 25), (5, 16), (5, 18), (5, 20), (5, 21), (5, 24), (5, 25), (6, 16), (6, 19), (6, 20), (6, 21), (6, 23), (7, 16), (7, 17), (7, 18), (7, 19), (7, 24), (8, 16), (8, 19), (8, 24), (8, 25), (8, 17), (8, 18), (8, 20), (8, 23), (9, 16), (9, 17), (9, 18), (9, 20), (9, 22), (9, 23), (9, 24), (9, 25), (10, 16), (10, 17), (10, 19), (10, 20), (10, 21), (10, 23), (10, 24), (11, 16), (11, 17), (11, 18), (11, 23), (11, 25), (12, 16), (12, 18), (12, 21), (12, 22), (12, 24), (12, 25), (13, 16), (13, 20), (13, 23), (13, 19), (13, 22), (14, 16), (14, 18), (14, 17), (14, 19), (14, 22), (14, 23), (14, 24), (15, 16), (15, 19), (15, 23), (15, 24), (15, 25)]
+samples: none
+
